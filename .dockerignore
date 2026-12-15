@@ -1,0 +1,45 @@
+# Build context: only what the Dockerfile copies (pyproject.toml, requirements.lock, src/, configs/, data/sample/).
+
+# private data and generated outputs
+prediction-de-production-des-agrumes-2025
+data/raw
+data/processed
+outputs
+reports
+models
+mlruns
+mlartifacts
+*.db
+*.sqlite
+*.joblib
+catboost_info
+submission*.csv
+
+# history, notebooks, internal documentation
+archive
+notebooks
+*.ipynb
+FINAL_REPORT.md
+Citrus_Product_Plan.md
+docs
+tests
+
+# secrets and local environments
+.env
+.env.*
+*.pem
+*.key
+credentials*
+.venv
+venv
+
+# git, CI, caches, temporary files
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+*.log
+*.tmp
+*.bak

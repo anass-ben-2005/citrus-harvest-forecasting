@@ -1,0 +1,32 @@
+# Demonstration configuration on SYNTHETIC data (data/sample). Metrics from this run are NOT real results.
+synthetic: true
+data_dir: data/sample
+output_dir: outputs/demo/reports
+models_dir: outputs/demo/models
+mlflow_dir: outputs/demo/mlruns
+actuals_file: data/sample/actuals_24-25.csv   # synthetic "future" actuals, to demonstrate evaluation
+
+campaigns:
+  labelled: ["20/21", "21/22", "22/23", "23/24"]
+  forecast: "24/25"
+
+cutoff:
+  month: 12
+  day: 1
+
+units:
+  display_divisor: 1000
+
+fallback:
+  area_ratio_tolerance: [0.8, 1.25]
+  min_area_ha: 0.05
+
+model:
+  seed: 42
+  candidate: M4
+
+review:
+  large_change_ratio: 0.5
+
+monitoring:
+  max_missing_history_rate: 0.15
