@@ -1,5 +1,11 @@
 # Citrus Harvest: seasonal forecast pipeline for packing-site capacity
 
+[![CI](https://github.com/anass-ben-2005/citrus-harvest-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/anass-ben-2005/citrus-harvest-forecasting/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+![MLflow](https://img.shields.io/badge/MLflow-Tracking-0194E2)
+![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
+![Tests](https://img.shields.io/badge/Tests-41%20passed-brightgreen)
+
 A reproducible, command-line batch pipeline that forecasts the tonnes of citrus each packing site should prepare for a
 campaign. It covers data validation, point-in-time feature engineering, chronological backtesting, experiment tracking
 with MLflow, model registry and rollback, batch prediction with traceable exports, and lightweight monitoring.
@@ -14,8 +20,8 @@ with this repository: a synthetic sample with the same schema is included so eve
 - The chronological backtest shows that a **statistical baseline (B1: median yield per hectare by site and variety × area)
   beats every machine-learning candidate** under a pre-defined selection rule. B1 is the champion; a CatBoost model (M4)
   is registered as the *experimental* candidate.
-- Errors are dominated by **season-wide swings** (actual / forecast total: 1.64, 0.78, 0.79), which no feature available at
-  the forecast date explains. Site totals are therefore indicative: a typical site is off by roughly 300-650 t.
+- Errors are dominated by **season-wide swings** (actual / forecast total: 1.64, 0.78, 0.79), which none of the
+  models and feature sets tested here managed to explain (this does not prove that no such signal exists). Site totals are therefore indicative: a typical site is off by roughly 300-650 t.
 - The forecast for the final campaign (195 units) is **unscored**: no actuals exist. Sites with a parcel lacking area are flagged INCOMPLETE.
 
 ## Business problem and objective
@@ -33,7 +39,7 @@ cost optimisation is claimed.
 | Raw target rows | 1,629 monthly rows = parcel × harvest month |
 | **Forecast unit** | **parcel × site × campaign, in kg** (794 labelled units over 20/21-23/24; 195 units to forecast for 24/25) |
 | Campaigns | 20/21, 21/22, 22/23, 23/24 labelled; 24/25 to forecast |
-| Site metric | |sum of parcel forecasts − actual site total|, averaged over sites, in tonnes |
+| Site metric | absolute difference between the sum of parcel forecasts and the actual site total, averaged over sites, in tonnes |
 
 Harvest months are never features (they are future information). A synthetic sample with the same schema is in `data/sample/`.
 
@@ -122,7 +128,7 @@ The pre-specified rule (applied to the development campaigns only; 23/24 never e
 coverage. M4 wins on 21/22 (625 vs 652 t) but loses on 22/23 (347 vs 315 t); no model passes, so the baseline ships.
 The reasons ML does not help here, with evidence in `error_analysis.md` (written by `python -m citrus.backtest`):
 
-1. **Four seasons only.** 794 labelled units over four campaigns cannot teach a model what a season-wide shock looks like.
+1. **Four seasons only.** 794 labelled units over four campaigns give a model very little evidence about what drives a season-wide shock.
 2. **The error is a season effect.** The 21/22 harvest was almost twice the size of the 22/23 harvest. A bias multiplier is not reliable:
    the 21/22 multiplier (×1.64) tripled the 22/23 site error (315 → 929 t), whereas the 22/23 multiplier (×0.78) reduced the
    23/24 error (375 → 295 t). With one sign flip and only two tests, no correction is justified, and none is applied.
@@ -199,7 +205,7 @@ Mounted real data, PowerShell:
 docker run --rm -e CITRUS_DATA_DIR=/data -v "${PWD}\private_data:/data:ro" -v "${PWD}\reports:/app/reports" citrus-harvest citrus.validate --config configs/default.yaml
 ```
 Linux: `docker run --rm -e CITRUS_DATA_DIR=/data -v "$PWD/private_data:/data:ro" -v "$PWD/reports:/app/reports" citrus-harvest citrus.validate --config configs/default.yaml`.
-The image contains no data, runs as a non-root user and defaults to the synthetic demo.
+The image contains synthetic sample data only, runs as a non-root user and defaults to the synthetic demo.
 
 ## Automated testing
 
